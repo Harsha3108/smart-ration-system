@@ -544,7 +544,11 @@ function addMemberRow(member = null) {
   const mRel = member ? member.relation : (idx === 1 ? 'Head (Self)' : 'Family Member');
   const mAge = member ? (member.age || 30) : 30;
   const mFpId = member ? member.fpId : idx;
+  const mFpEnrolled = !!(member && member.fpEnrolled);
   const mPhoto = (member && member.photoUrl) ? member.photoUrl : '';
+  const enrollBtnCls = mFpEnrolled
+    ? 'enroll-fp-btn px-2 py-1 text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 rounded hover:bg-emerald-200 whitespace-nowrap'
+    : 'enroll-fp-btn px-2 py-1 text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 rounded hover:bg-blue-100 whitespace-nowrap';
 
   const div = document.createElement('div');
   div.className = 'flex flex-wrap sm:flex-nowrap gap-2 items-center bg-slate-50 p-2 rounded-lg border border-slate-200 member-row';
@@ -574,9 +578,10 @@ function addMemberRow(member = null) {
     <input type="number" min="1" max="120" value="${mAge}" title="Age" class="member-age w-14 p-1.5 text-xs rounded border border-slate-300 font-mono bg-white">
     <div class="flex items-center gap-1">
       <span class="text-[10px] font-bold text-slate-500">FP#</span>
-      <input type="number" min="1" max="127" value="${mFpId}" required class="member-fpid w-12 p-1.5 text-xs rounded border border-slate-300 font-mono font-bold text-slate-900 bg-white">
-      <button type="button" onclick="triggerRemoteFingerprintEnroll(this)" title="Enroll finger on ESP32 R307 sensor" class="enroll-fp-btn px-2 py-1 text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 rounded hover:bg-blue-100 whitespace-nowrap">
-        Enroll
+      <input type="hidden" class="member-fp-enrolled" value="${mFpEnrolled ? '1' : '0'}">
+      <input type="number" min="1" max="127" value="${mFpId}" required oninput="const r=this.closest('.member-row');r.querySelector('.member-fp-enrolled').value='0';const b=r.querySelector('.enroll-fp-btn');b.innerText='Enroll';b.className='enroll-fp-btn px-2 py-1 text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200 rounded hover:bg-blue-100 whitespace-nowrap';" class="member-fpid w-12 p-1.5 text-xs rounded border border-slate-300 font-mono font-bold text-slate-900 bg-white">
+      <button type="button" onclick="triggerRemoteFingerprintEnroll(this)" title="${mFpEnrolled ? 'Enrolled (click to re-enroll)' : 'Enroll finger on ESP32 R307 sensor'}" class="${enrollBtnCls}">
+        ${mFpEnrolled ? 'Enrolled' : 'Enroll'}
       </button>
     </div>
     <button type="button" onclick="this.closest('.member-row').remove()" class="p-1 text-slate-400 hover:text-rose-700"><i data-lucide="trash" class="w-4 h-4"></i></button>
@@ -691,8 +696,9 @@ function handleSaveCard(e) {
     const relation = row.querySelector('.member-relation').value;
     const age = parseInt(row.querySelector('.member-age').value, 10) || 30;
     const fpId = parseInt(row.querySelector('.member-fpid').value, 10);
+    const fpEnrolled = row.querySelector('.member-fp-enrolled')?.value === '1';
     const photoUrl = row.querySelector('.member-photo-url').value || '';
-    members[mId] = { memberId: mId, name, relation, age, fpId, photoUrl };
+    members[mId] = { memberId: mId, name, relation, age, fpId, fpEnrolled, photoUrl };
   });
 
   const count = Object.keys(members).length;
@@ -1257,7 +1263,9 @@ function triggerRemoteFingerprintEnroll(btn) {
         settled = true;
         clearTimeout(timer);
         cmdRef.off('value', listener);
-        resetBtn('Enrolled', 'enroll-fp-btn px-2 py-1 text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 rounded whitespace-nowrap');
+        const enrolledInput = row.querySelector('.member-fp-enrolled');
+        if (enrolledInput) enrolledInput.value = '1';
+        resetBtn('Enrolled', 'enroll-fp-btn px-2 py-1 text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 rounded hover:bg-emerald-200 whitespace-nowrap');
         showToast(val.message || `Fingerprint enrolled in Slot #${fpId}!`, 'success');
       } else if (val.status === 'ERROR') {
         settled = true;
