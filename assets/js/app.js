@@ -354,8 +354,8 @@ function renderActiveSession(s) {
 
   commElem.innerText = s.currentCommodity ? s.currentCommodity.toUpperCase() : '--';
 
-  if (s.gateStatus === 'OPEN' || s.servoAngle === 60) {
-    gateElem.innerText = '60 deg (OPEN)';
+  if (s.gateStatus === 'OPEN' || (s.servoAngle && s.servoAngle > 0)) {
+    gateElem.innerText = `${s.servoAngle || 90} deg (OPEN)`;
     gateDetail.innerText = 'Funnel open & pouring';
     if (gateIcon) gateIcon.className = 'inline-block transform gate-indicator gate-open text-amber-700';
   } else {
