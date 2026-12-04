@@ -1148,6 +1148,15 @@ function executeBroadcastSMS() {
   const cards = Object.values(currentCards);
   if (window.db) {
     window.db.ref('broadcast_notification').set({ lastTriggered: new Date().toLocaleString(), message, status: 'ACTIVE_BROADCAST', totalSent: cards.length, lastSender: currentUser.id });
+    const numbers = cards.map(c => c.phone).filter(Boolean).join(',');
+    if (numbers) {
+      window.db.ref('system_config/broadcastSmsCmd').set({
+        status: 'PENDING',
+        message,
+        numbers,
+        requestedAt: Date.now()
+      });
+    }
   }
   cards.forEach((c, idx) => {
     setTimeout(() => addSmsLogEntry({ phone: c.phone, consumerName: c.headName, cardId: c.cardId, message, timestamp: new Date().toLocaleTimeString(), status: 'DELIVERED (BROADCAST)' }), idx * 150);
