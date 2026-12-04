@@ -1139,9 +1139,7 @@ function printReceipt(txnId) {
   setTimeout(() => w.print(), 250);
 }
 
-let smsLogs = [
-  { phone: '+919876543210', consumerName: 'Ramesh Kumar', cardId: 'RC101', message: 'e-PDS Notice: Monthly Rice (5kg/p) & Ragi (5kg/p) distribution commenced at Fair Price Shop #42.', timestamp: '09:00 AM', status: 'DELIVERED' }
-];
+let smsLogs = [];
 
 function openBroadcastModal() {
   document.getElementById('confirm-recipient-count').innerText = Object.keys(currentCards).length;
@@ -1176,15 +1174,20 @@ function addSmsLogEntry(entry) { smsLogs.unshift(entry); renderSmsLogs(); }
 function renderSmsLogs() {
   const c = document.getElementById('sms-logs-container');
   if (!c) return;
-  c.innerHTML = smsLogs.map(l => `
+  if (smsLogs.length === 0) {
+    c.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">No SMS logs recorded in this session yet.</div>';
+    return;
+  }
+  c.innerHTML = smsLogs.map((l, idx) => `
     <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs flex justify-between items-start">
       <div class="space-y-1">
         <div class="flex items-center gap-2"><span class="font-bold text-slate-900">${l.consumerName}</span><span class="font-mono text-slate-500">(${l.phone})</span><span class="px-1.5 py-0.5 rounded bg-white border border-slate-300 font-mono text-[10px]">${l.cardId}</span></div>
         <p class="text-slate-600 font-mono text-[11px]">${l.message}</p>
       </div>
-      <div class="text-right whitespace-nowrap pl-2">
+      <div class="text-right whitespace-nowrap pl-2 flex flex-col items-end gap-1">
         <span class="text-emerald-700 font-bold text-[11px]">${l.status}</span>
         <span class="text-[10px] text-slate-400 block">${l.timestamp}</span>
+        <button onclick="smsLogs.splice(${idx}, 1); renderSmsLogs();" class="text-[10px] text-red-500 hover:text-red-700 underline">Delete</button>
       </div>
     </div>
   `).join('');
