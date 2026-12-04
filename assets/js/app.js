@@ -276,10 +276,16 @@ function initFirebaseListeners() {
       const demoRatio = document.getElementById('setting-demo-ratio');
       const demoPill = document.getElementById('demo-mode-pill');
       const smsKeyInput = document.getElementById('setting-sms-key');
+      const twSidInput = document.getElementById('setting-twilio-sid');
+      const twSecInput = document.getElementById('setting-twilio-secret');
+      const twFromInput = document.getElementById('setting-twilio-from');
       if (calInput && data.calibrationFactor) calInput.value = data.calibrationFactor;
       if (demoToggle) demoToggle.checked = data.demoMode !== false;
       if (demoRatio && data.demoRatio) demoRatio.value = String(data.demoRatio);
       if (smsKeyInput && data.smsApiKey !== undefined) smsKeyInput.value = data.smsApiKey;
+      if (twSidInput && data.twilioAccountSid !== undefined) twSidInput.value = data.twilioAccountSid;
+      if (twSecInput && data.twilioSecret !== undefined) twSecInput.value = data.twilioSecret;
+      if (twFromInput && data.twilioFrom !== undefined) twFromInput.value = data.twilioFrom;
       if (demoPill) {
         demoPill.innerText = data.demoMode ? `DEMO SCALE 1:${data.demoRatio || 100}` : 'FULL SCALE 1:1';
       }
@@ -1201,14 +1207,17 @@ function saveHardwareSettings() {
 
 function saveSmsSettings() {
   const smsApiKey = (document.getElementById('setting-sms-key')?.value || '').trim();
-  currentConfig.smsApiKey = smsApiKey;
+  const twilioAccountSid = (document.getElementById('setting-twilio-sid')?.value || '').trim();
+  const twilioSecret = (document.getElementById('setting-twilio-secret')?.value || '').trim();
+  const twilioFrom = (document.getElementById('setting-twilio-from')?.value || '').trim();
+  Object.assign(currentConfig, { smsApiKey, twilioAccountSid, twilioSecret, twilioFrom });
   if (window.db) {
-    window.db.ref('system_config').update({ smsApiKey })
-      .then(() => showToast('SMS API key saved to Firebase system_config.', 'success'))
-      .catch((err) => showToast('Failed to save SMS key: ' + err.message, 'error'));
+    window.db.ref('system_config').update({ smsApiKey, twilioAccountSid, twilioSecret, twilioFrom })
+      .then(() => showToast('SMS / Twilio settings saved to Firebase.', 'success'))
+      .catch((err) => showToast('Failed to save SMS settings: ' + err.message, 'error'));
   } else {
     localStorage.setItem('smart_ration_sms_key', smsApiKey);
-    showToast('SMS API key saved locally (Demo mode).', 'success');
+    showToast('SMS settings saved locally (Demo mode).', 'success');
   }
 }
 
