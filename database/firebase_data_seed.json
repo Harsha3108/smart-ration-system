@@ -60,14 +60,14 @@
       "name": "Rice",
       "kgPerPerson": 5.0,
       "unit": "kg",
-      "stockKg": 500.0
+      "stockKg": 0.1
     },
     "ragi": {
       "id": "ragi",
       "name": "Ragi",
       "kgPerPerson": 5.0,
       "unit": "kg",
-      "stockKg": 500.0
+      "stockKg": 0.1
     }
   },
   "cards": {
@@ -79,7 +79,7 @@
       "address": "Ward 4, Block B, Main Street, Bengaluru",
       "assignedStoreId": "FPS_KA_BLR_042",
       "category": "BPL",
-      "allocatedRiceKg": 10.0,
+      "allocatedRiceKg": 0.1,
       "allocatedRagiKg": 10.0,
       "allocatedQuotaKg": 20.0,
       "status": "Eligible",

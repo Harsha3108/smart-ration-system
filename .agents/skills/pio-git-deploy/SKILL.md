@@ -15,9 +15,9 @@ description: >-
   - Python 3.11: `C:\Users\user\python311\python.exe`
   - Git: `C:\Program Files\Git\cmd\git.exe`
 
-## 2. Firmware Build & Upload (`COM6`)
+## 2. Firmware Build & Upload (Verify Active COM Port)
 1. Confirm `firmware/SmartRationSystem/Config.h` does not still contain `"YOUR_WIFI_SSID"` before final field upload.
-2. Verify connected serial ports: `[System.IO.Ports.SerialPort]::GetPortNames()`
+2. Verify connected serial ports (`[System.IO.Ports.SerialPort]::GetPortNames()`) and ensure `firmware/platformio.ini` (`upload_port` / `monitor_port`) matches the active port (e.g., `COM8`).
 3. Compile first: `C:\Users\user\python311\Scripts\pio.exe run -d c:\mmmmmmm\firmware`
 4. Upload & monitor: `C:\Users\user\python311\Scripts\pio.exe run -d c:\mmmmmmm\firmware -t upload` and read `COM6` at `115200` baud.
 

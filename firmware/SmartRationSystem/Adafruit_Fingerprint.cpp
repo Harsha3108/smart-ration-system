@@ -12,7 +12,7 @@ bool Adafruit_Fingerprint::verifyPassword(void) {
   uint8_t packet[] = {0x13, (uint8_t)(thePassword >> 24), (uint8_t)(thePassword >> 16),
                       (uint8_t)(thePassword >> 8), (uint8_t)(thePassword & 0xFF)};
   writePacket(theAddress, FINGERPRINT_COMMANDPACKET, sizeof(packet), packet);
-  uint8_t reply[12];
+  uint8_t reply[32];
   uint8_t len = getReply(reply);
   if ((len == 1) && (reply[0] == FINGERPRINT_OK)) return true;
   return false;
@@ -136,6 +136,7 @@ uint8_t Adafruit_Fingerprint::getReply(uint8_t *replyPacket, uint16_t timeout) {
       replyPacket[idx++] = ch;
       if (idx >= 9) {
         uint16_t len = ((uint16_t)replyPacket[7] << 8) | replyPacket[8];
+        if (len == 0 || len > 20) return 0;
         while (idx < 9 + len && timer < timeout) {
           if (mySerial->available()) {
             replyPacket[idx++] = mySerial->read();

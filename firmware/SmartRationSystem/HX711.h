@@ -1,6 +1,7 @@
 #ifndef HX711_H
 #define HX711_H
 
+#include <stdint.h>
 #include <Arduino.h>
 
 class HX711 {
@@ -18,7 +19,7 @@ public:
     void begin(uint8_t dout, uint8_t sck, uint8_t gain = 128);
     bool is_ready();
     void wait_ready(unsigned long delay_ms = 0);
-    bool wait_ready_retry(int retries = 3, unsigned long delay_ms = 0);
+    bool wait_ready_retry(uint8_t retries = 3, uint32_t ms = 0);
     bool wait_ready_timeout(unsigned long timeout = 1000, unsigned long delay_ms = 0);
     void set_gain(uint8_t gain = 128);
     long read();

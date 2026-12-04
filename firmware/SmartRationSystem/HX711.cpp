@@ -82,11 +82,11 @@ void HX711::wait_ready(unsigned long delay_ms) {
     }
 }
 
-bool HX711::wait_ready_retry(int retries, unsigned long delay_ms) {
-    int count = 0;
+bool HX711::wait_ready_retry(uint8_t retries, uint32_t ms) {
+    uint8_t count = 0;
     while (count < retries) {
         if (is_ready()) return true;
-        delay(delay_ms);
+        delay(ms);
         count++;
     }
     return false;

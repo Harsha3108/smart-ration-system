@@ -40,10 +40,14 @@ void setup() {
 
   scale.begin(HX711_DOUT_PIN, HX711_SCK_PIN);
   scale.set_scale();
-  scale.tare(); // Reset the scale to 0
-
-  long zero_factor = scale.read_average(10);
-  Serial.printf("[TARE DONE] Baseline Zero Offset: %ld\n", zero_factor);
+  if (!scale.wait_ready_timeout(2000)) {
+    Serial.printf("[ERROR] HX711 not detected (DOUT=GPIO%d, SCK=GPIO%d). Check wiring and power!\n",
+                  HX711_DOUT_PIN, HX711_SCK_PIN);
+  } else {
+    scale.tare(); // Reset the scale to 0
+    long zero_factor = scale.read_average(10);
+    Serial.printf("[OK] HX711 detected! [TARE DONE] Baseline Zero Offset: %ld\n", zero_factor);
+  }
   Serial.println("\nNow, place a KNOWN WEIGHT (e.g. 1.0 kg or 500g) on the load cell.");
   Serial.println("Commands:");
   Serial.println("  '+' or 'a' : Increase calibration factor (+10)");
@@ -52,6 +56,13 @@ void setup() {
 }
 
 void loop() {
+  if (!scale.wait_ready_timeout(1000)) {
+    Serial.printf("[WARN] HX711 not ready on DOUT=GPIO%d, SCK=GPIO%d...\n",
+                  HX711_DOUT_PIN, HX711_SCK_PIN);
+    delay(1000);
+    return;
+  }
+
   scale.set_scale(calibration_factor);
 
   float currentWeight = scale.get_units(5);

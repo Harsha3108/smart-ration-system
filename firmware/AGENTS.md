@@ -6,7 +6,7 @@
 - **Standard Pin Map (Defined in `SmartRationSystem/Config.h`):**
   - **RC522 RFID (VSPI, 3.3V STRICT):** `SS=5`, `RST=4`, `SCK=18`, `MISO=19`, `MOSI=23`
   - **16×2 I2C LCD (Auto-scans `0x27` / `0x3F`):** `SDA=21`, `SCL=22`
-  - **R307 Fingerprint (UART2, 57600 baud):** `RX2=16` (to R307 TX), `TX2=17` (to R307 RX)
+  - **R307 Fingerprint (UART2, auto-scan `57600`/`115200`/`9600` baud — this unit uses `9600`):** `RX2=16` (to R307 TX), `TX2=17` (to R307 RX)
   - **HX711 Load Cell:** `DOUT=32`, `SCK=33`
   - **Servo Motor (External 5V + Capacitor):** `PWM=13` (`0°` Closed, `60°` Open)
   - **Feedback & Controls:** `GREEN_LED=26`, `RED_LED=27`, `BUZZER=14`, `STAGE_CONFIRM_BTN=0` (Onboard `BOOT` button)
